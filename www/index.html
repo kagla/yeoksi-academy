@@ -6,8 +6,12 @@
 <title>한걸음수학</title>
 <meta name="description" content="막힌 단원의 아래 단원부터 다시 채우는 중학생 수학 학원, 한걸음수학입니다.">
 <meta name="theme-color" content="#141b3f">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap">
+<!-- 화면에 쓰는 글자만 담은 작은 글꼴. 여기에 없는 글자는 아래 인터넷 글꼴에서 불러온다. -->
+<link rel="preload" href="fonts/title.woff2?v=1c9bc735" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/body.woff2?v=4e9dc90a" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap" media="print">
+<script>addEventListener('load', function () { setTimeout(function () { document.querySelectorAll('link[media=print]').forEach(function (l) { l.media = 'all'; }); }, 0); });</script>
 <link rel="stylesheet" href="style.css">
 <script>
 // 3D를 그릴 수 있고 데이터 절약을 켜지 않은 기기에서만 3D를 쓴다. 나머지는 사진을 보여준다.
