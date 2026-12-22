@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한걸음수학</title>
+<meta name="description" content="막힌 단원의 아래 단원부터 다시 채우는 중학생 수학 학원, 한걸음수학입니다.">
+<meta name="theme-color" content="#141b3f">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>
+// 3D를 그릴 수 있고 데이터 절약을 켜지 않은 기기에서만 3D를 쓴다. 나머지는 사진을 보여준다.
+try { if (document.createElement('canvas').getContext('webgl2') && !(navigator.connection && navigator.connection.saveData)) document.documentElement.classList.add('d3'); } catch (e) {}
+</script>
+</head>
+<body>
+<!-- 소식 가운데 상태가 "맨 위"인 글의 제목이 여기 나옵니다. -->
+<a class="notice" id="notice" href="#news" hidden></a>
+<div class="top">
+<header><div class="w"><a class="logo" href="#top">한걸음수학</a><nav aria-label="주요 메뉴"><a href="#time">시간표</a><a href="#cost">교습비</a><a href="#news">소식</a><a href="#ask">상담</a></nav></div></header>
+<main id="top">
+
+<!-- 첫 화면: 단원 이름과 쌓는 순서는 app.js 위쪽 UNITS 에서 고칩니다. -->
+<div class="stage">
+  <div class="find">
+    <h1><span>불 꺼진 층부터</span> <span>다시 켭니다</span></h1>
+    <fieldset hidden><legend>몇 학년인가요?</legend><div class="opt" id="grade"></div></fieldset>
+    <fieldset hidden><legend>막힌 단원</legend><div class="opt" id="unit"></div></fieldset>
+    <fieldset hidden><legend>그 아래에서 자신 없는 단원 (불이 꺼집니다)</legend><div class="opt two" id="weak"></div></fieldset>
+    <div class="res" id="res" hidden><p>여기부터 시작합니다</p><p class="go" id="go" aria-live="polite"></p><p id="why"></p><button class="b" id="book" type="button">이 내용으로 상담</button></div>
+  </div>
+  <div class="tower"><img src="night.jpg" alt="눈 오는 저녁의 학원 건물. 층마다 단원 간판이 걸려 있고 한 층은 불이 꺼져 있다"><canvas id="cv" role="img" aria-label="눈 오는 저녁의 3D 학원 건물. 층마다 고른 단원이 걸리고, 자신 없는 단원을 고르면 그 층의 불이 꺼집니다. 끌어서 돌려볼 수 있습니다"></canvas></div>
+  <button id="light" type="button" hidden>불 켜 보기</button>
+</div>
+</main></div>
+
+<!-- 가르치는 방법 -->
+<section class="w how" id="how"><h2>빈칸을 채우고<br>올라갑니다</h2><ol><li><h3>40분 시험으로 찾습니다</h3><p>지금 배우는 단원과 그 아래 단원을 함께 풉니다. 점수보다 어디서부터 틀리는지를 봅니다. 결과는 부모님과 학생에게 같이 설명합니다.</p></li><li><h3>빈 단원만 다시 배웁니다</h3><p>아는 단원은 건너뜁니다. 토요일 채움반에서 하고, 평일 수업은 학교 진도를 그대로 나갑니다.</p></li><li><h3>혼자 풀 수 있는지 봅니다</h3><p>설명을 듣고 아는 것과 혼자 푸는 것은 다릅니다. 도움 없이 여덟 문제를 풀면 다음 단원으로 올라갑니다.</p></li></ol></section>
+
+<!-- 시간표: style 의 grid-column 은 요일(월요일이 2), grid-row 는 오후 5시가 2이고 10분에 한 칸입니다. -->
+<section class="time" id="time"><div class="w"><h2>시간표</h2><div class="tt"><span class="dh" style="grid-column:2">월</span><span class="dh" style="grid-column:3">화</span><span class="dh" style="grid-column:4">수</span><span class="dh" style="grid-column:5">목</span><span class="dh" style="grid-column:6">금</span><span class="th" style="grid-row:2/span 6">5시</span><span class="th" style="grid-row:8/span 6">6시</span><span class="th" style="grid-row:14/span 6">7시</span><span class="th" style="grid-row:20/span 6">8시</span><div class="a" style="grid-column:2;grid-row:2/span 9"><b>중1반</b><span>5:00~6:30</span></div><div class="b" style="grid-column:2;grid-row:12/span 9"><b>중2반</b><span>6:40~8:10</span></div><div class="d" style="grid-column:3;grid-row:2/span 8"><b>질문 시간</b><span>5:00~6:20</span></div><div class="c" style="grid-column:3;grid-row:11/span 14"><b>중3반</b><span>6:30~8:45</span></div><div class="a" style="grid-column:4;grid-row:2/span 9"><b>중1반</b><span>5:00~6:30</span></div><div class="b" style="grid-column:4;grid-row:12/span 9"><b>중2반</b><span>6:40~8:10</span></div><div class="d" style="grid-column:5;grid-row:2/span 8"><b>질문 시간</b><span>5:00~6:20</span></div><div class="c" style="grid-column:5;grid-row:11/span 14"><b>중3반</b><span>6:30~8:45</span></div><div class="a" style="grid-column:6;grid-row:2/span 9"><b>중1반</b><span>5:00~6:30</span></div><div class="b" style="grid-column:6;grid-row:12/span 9"><b>중2반</b><span>6:40~8:10</span></div></div>
+<p class="sat"><b>토요일</b> 채움반 오전 10:00~12:00</p><p class="note">한 반은 여덟 명까지입니다. 질문 시간에는 다른 요일 학생도 와서 물어볼 수 있습니다.</p></div></section>
+
+<!-- 교습비: private/menu-news.xlsx 가 있으면 그 내용으로 바뀝니다. 없을 때만 여기 적힌 것이 나옵니다. -->
+<section class="w price" id="cost"><h2>교습비</h2><div class="cost" id="ct">
+  <article><h3>한 달 수업</h3><ul><li><b>중1반</b><span class="d">월, 수, 금 90분씩</span><span class="p">280,000원</span></li><li><b>중2반</b><span class="d">월, 수, 금 90분씩</span><span class="p">300,000원</span></li><li><b>중3반</b><span class="d">화, 목 135분씩</span><span class="p">320,000원</span></li><li><b>채움반</b><span class="d">토요일 2시간, 빈 단원만</span><span class="p">160,000원</span></li></ul></article>
+  <article><h3>그 밖</h3><ul><li><b>처음 보는 시험과 상담</b><span class="d">시험 40분, 상담 20분</span><span class="p">무료</span></li><li><b>교재</b><span class="d">한 학기 한 권</span><span class="p">25,000원</span></li></ul></article>
+</div>
+<!-- 환불: 학원법 시행령 별표 4의 기준입니다. 한 달을 넘게 받는 수강료는 계산이 다릅니다. -->
+<div class="back"><h3>중간에 그만두면<br>돌려드리는 돈</h3><dl><div><dt>첫 수업 전</dt><dd>전부</dd></div><div><dt>수업 시간의 3분의 1이 지나기 전</dt><dd>3분의 2</dd></div><div><dt>절반이 지나기 전</dt><dd>절반</dd></div><div><dt>절반이 지난 뒤</dt><dd>없음</dd></div></dl></div></section>
+
+<!-- 선생님: 이름을 바꾸면 아래 문의 양식의 이름도 함께 바꾸세요. -->
+<section class="crew" id="staff"><div class="w"><h2>끝까지 보는<br>선생님 두 사람</h2><ul class="staff"><li><h3>서윤<small>원장</small></h3><p>중2반, 중3반</p><p class="off">"답이 맞아도 풀이를 봅니다. 어쩌다 맞은 문제는 시험장에서 틀립니다."</p></li><li><h3>민재<small>선생님</small></h3><p>중1반, 채움반</p><p class="off">"초등학교 분수부터 다시 해도 괜찮습니다. 생각보다 오래 걸리지 않습니다."</p></li></ul>
+<div class="faq"><h2>부모님이<br>자주 묻는 것</h2><div>
+  <details><summary>숙제는 얼마나 되나요?</summary><p>수업이 있는 날 40분쯤 걸리는 양을 냅니다. 못 했으면 혼내기보다 일찍 와서 하고 갑니다.</p></details>
+  <details><summary>빠진 수업은 어떻게 하나요?</summary><p>같은 주 질문 시간에 보충합니다. 하루 전까지 알려주시면 시간을 맞추기 쉽습니다.</p></details>
+  <details><summary>시험 기간에는 무엇을 하나요?</summary><p>시험 3주 전부터 다니는 학교의 교과서와 학습지로 공부합니다.</p></details>
+  <details><summary>아이가 왔는지 알 수 있나요?</summary><p>수업 시작 10분이 지나도 오지 않으면 전화를 드립니다.</p></details>
+</div></div>
+  <dl class="info"><div><dt>상담 시간</dt><dd>평일 오후 2시부터 5시</dd></div><div><dt>주소</dt><dd>예시시 배움로 12, 3층</dd></div><div><dt>전화</dt><dd>000-000-0000</dd></div><div><dt>학원 등록번호</dt><dd>제0000호</dd></div></dl></div></section>
+
+<!-- 소식: private/menu-news.xlsx 가 있으면 그 내용으로 바뀝니다. details 한 덩어리가 글 하나입니다. -->
+<section class="news" id="news"><div class="w two"><h2>소식</h2><div>
+  <details><summary>겨울방학 채움반은 1월 4일에 시작합니다<span>12월 20일</span></summary><p>월요일부터 금요일까지 오전 10시에 두 시간씩, 4주 동안 합니다. 자리는 여덟 명입니다.</p></details>
+  <details><summary>12월 25일과 1월 1일은 쉽니다<span>12월 14일</span></summary><p>금요일에 빠지는 수업은 다음 주 화요일 질문 시간에 보충합니다.</p></details>
+</div></div></section>
+
+<!-- 문의: 보내는 일은 contact.php 가 합니다. -->
+<section class="ask" id="ask"><div class="w">
+  <div><h2>시험부터<br>보고 가세요</h2><p>결과만 듣고 돌아가셔도 됩니다. 전화로 시간을 정해 드립니다.</p></div>
+  <div>
+    <form id="form" method="post" action="contact.php">
+      <label class="wide">보호자 이름<input name="name" maxlength="40" autocomplete="name" required></label>
+      <label>보호자 전화번호<input type="tel" name="phone" maxlength="20" autocomplete="tel" inputmode="tel" required></label>
+      <label>메일 주소 (메일로 답을 받을 때만)<input type="email" name="email" maxlength="100" autocomplete="email" inputmode="email"></label>
+      <label class="wide">학년<select name="kind" id="kind"><option>중1</option><option selected>중2</option><option>중3</option><option>초6</option></select></label>
+      <label class="wide">언제 올 수 있나요?<textarea name="message" placeholder="예: 토요일 오전. 일차함수부터 어려워합니다. 학생 이름은 적지 않으셔도 됩니다." maxlength="3000" required></textarea></label>
+      <div class="trap" aria-hidden="true"><label>비워 두세요<input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <input type="hidden" name="token">
+      <!-- 받는 항목, 이유, 보관 기간은 동의를 받을 때 꼭 알려야 하는 내용입니다. 기간은 실제에 맞게 고치세요. -->
+      <label class="agree wide"><input type="checkbox" name="agree" value="1" required><span>상담을 위해 보호자의 이름, 전화번호, 메일 주소(적은 경우), 문의 내용을 받고 답변 뒤 3개월 안에 지우는 데 동의합니다.</span></label>
+      <p class="say bad wide" id="say" role="alert" hidden></p>
+      <button class="b wide" type="submit">문의 보내기</button>
+    </form>
+    <div class="done" id="done" tabindex="-1" hidden><h3>문의를 받았습니다.<br>문의 번호는 <span id="number"></span>번입니다.</h3><p>전화드려 오실 시간을 정하겠습니다.</p><button class="b" id="again" type="button">다른 문의 쓰기</button></div>
+  </div>
+</div></section>
+<footer><div class="w">한걸음수학. 홈페이지 예시를 위한 가상의 학원이며 시간표와 교습비도 예시입니다.</div></footer>
+<script src="app.js"></script>
+</body>
+</html>
