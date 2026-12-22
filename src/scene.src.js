@@ -4,7 +4,7 @@ import {
   WebGLRenderer, Scene, PerspectiveCamera, Color, Fog, Group, Mesh, InstancedMesh, Object3D, Vector3, CanvasTexture, SRGBColorSpace,
   ACESFilmicToneMapping, PCFShadowMap, MeshStandardMaterial, MeshBasicMaterial, SpriteMaterial, Sprite, AdditiveBlending, DoubleSide,
   BoxGeometry, PlaneGeometry, CylinderGeometry, SphereGeometry, ConeGeometry, TorusGeometry, CapsuleGeometry, TubeGeometry, CatmullRomCurve3,
-  HemisphereLight, DirectionalLight, PointLight, Points, PointsMaterial, BufferGeometry, Float32BufferAttribute,
+  Raycaster, Vector2, Box3, HemisphereLight, DirectionalLight, PointLight, Points, PointsMaterial, BufferGeometry, Float32BufferAttribute,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -13,7 +13,7 @@ const W = 3.1, D = 2.25, G = 1.85, F = 1.92, BAND = 0.56;   // 건물 절반 너
 const SNOW = 0xe9eefb, NAVY = '#1c2a63';
 
 // chalk: 단원 이름마다 칠판에 적을 식
-export function start(canvas, { sign = '', chalk = {}, still = false, onLost } = {}) {
+export function start(canvas, { sign = '', chalk = {}, still = false, onLost, onFloor } = {}) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'low-power' });
   renderer.toneMapping = ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15; renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap;
   const scene = new Scene(), camera = new PerspectiveCamera(27, 1, 0.5, 110); scene.fog = new Fog(0x4a4f86, 30, 66);
@@ -168,27 +168,28 @@ export function start(canvas, { sign = '', chalk = {}, still = false, onLost } =
   /* 간판과 칠판 */
   const LOOK = { calm: ['#fff3d2', NAVY, 0xffd890], stuck: ['#e2402b', '#ffffff', 0xff5a3c], start: ['#2f6bff', '#ffffff', 0x4a86ff] };
   const write = (f, [name, grade], look) => {
-    if (f.name === name && f.look === look) return; const [bg, ink, light] = LOOK[look]; f.signGlow.color.setHex(light);
+    if (f.name === name && f.look === look && !f.asked) return; const [bg, ink, light] = LOOK[look]; f.signGlow.color.setHex(light);
     for (const [c, m] of [[f.c, f.plate], [f.c2, f.plate2]]) { const g = c.getContext('2d'), w = c.width, h = c.height; g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = ink; g.textBaseline = 'middle'; g.textAlign = 'left'; g.font = '400 92px "Bagel Fat One","Pretendard Variable",sans-serif'; g.fillText(name, 36, h / 2 + 6, w - 200); g.textAlign = 'right'; g.font = '750 58px "Pretendard Variable",sans-serif'; g.fillText(grade, w - 34, h / 2 + 4); m.map.needsUpdate = true; }
-    if (f.name !== name) { if (f.board.map) f.board.map.dispose(); f.board.map = paint(882, 252, (g, w, h) => { g.fillStyle = '#2c5a49'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.05)'; g.fillRect(60, 40, 500, 120); g.fillStyle = '#fdf8e6'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 112px "Pretendard Variable",sans-serif'; g.fillText(chalk[name] || name, w / 2, h / 2, w - 90); }); f.board.needsUpdate = true; f.sign = 0; f.level *= 0.2; }
+    if (f.name !== name || f.asked) { chalkOn(f, chalk[name] || name); f.asked = false; f.sign = f.name === name ? f.sign : 0; }
     f.name = name; f.look = look;
   };
-  let gap = -1, relit = 0, scan = false;
+  const chalkOn = (f, words) => { if (f.board.map) f.board.map.dispose(); f.board.map = paint(882, 252, (g, w, h) => { g.fillStyle = '#2c5a49'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.05)'; g.fillRect(60, 40, 500, 120); g.fillStyle = '#fdf8e6'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 112px "Pretendard Variable",sans-serif'; g.fillText(words, w / 2, h / 2, w - 90); }); f.board.needsUpdate = true; };
+  let gap = -1, scan = false, test = null;   // test: 문제를 푸는 동안의 { floor, done }
   const light = (dt) => floors.forEach((f, i) => {
     const wake = 0.35 + i * 0.32; let goal = clock < wake ? 0 : 1;
-    if (gap >= 0 && !relit) goal = i === gap ? 0 : i > gap ? 0.34 : goal; else if (relit && i >= gap && time - relit < 0.35 + (i - gap) * 0.6) goal = i === gap ? 0 : 0.3; else if (scan && !still) goal *= 0.5 + 0.5 * Math.max(0, Math.sin(time * 1.6 - i * 1.1));
+    if (test) goal = test.done[i] === true ? 1 : test.done[i] === false ? 0 : i === test.floor ? 0.72 : 0; else if (gap >= 0) goal = i === gap ? 0 : i > gap ? 0.34 : goal; else if (scan && !still) goal *= 0.5 + 0.5 * Math.max(0, Math.sin(time * 1.6 - i * 1.1));
     f.level += (goal - f.level) * (1 - Math.exp(-dt * 7)); f.sign += ((clock < wake ? 0 : 1) - f.sign) * (1 - Math.exp(-dt * 5));
     // 받치는 층이 꺼지면 위층 불은 가끔 깜박인다
-    const shake = !still && !relit && gap >= 0 && i > gap && Math.sin(time * 1.3 + i * 2) > 0.72 && Math.sin(time * 37 + i) > 0 ? 0.35 : 1, v = f.level * shake;
+    const shake = !still && !test && gap >= 0 && i > gap && Math.sin(time * 1.3 + i * 2) > 0.72 && Math.sin(time * 37 + i) > 0 ? 0.35 : 1, v = f.level * shake;
     for (const [m, p, c] of f.own) { m.emissiveIntensity = p * v; m.color.copy(c).multiplyScalar(0.1 + 0.9 * v); } f.board.color.setScalar(0.04 + 1.01 * v); f.plate.color.setScalar(0.12 + 0.98 * f.sign); f.plate2.color.setScalar(0.12 + 0.88 * f.sign); f.signGlow.opacity = 0.16 * f.sign * (f.look === 'calm' ? 0.5 : 1.5);
   });
 
   /* 카메라와 손동작 */
-  const target = new Vector3(0.2, 5.1, 0), base = 0.6; let yaw = 0, pitch = 0, wantYaw = 0, wantPitch = 0, hoverX = 0, hoverY = 0, intro = still ? 1 : 0, wide = true, far = 30;
-  const place = () => { const ease = 1 - Math.pow(1 - intro, 3), a = base + yaw - (1 - ease) * 0.42, p = 0.13 + pitch + (1 - ease) * 0.1, r = far + (1 - ease) * 5; camera.position.set(target.x + Math.sin(a) * Math.cos(p) * r, target.y + Math.sin(p) * r, target.z + Math.cos(a) * Math.cos(p) * r); camera.lookAt(target); };
+  const target = new Vector3(0.2, 5.1, 0), base = 0.6; let zoom = 0, floorY = 5, yaw = 0, pitch = 0, wantYaw = 0, wantPitch = 0, hoverX = 0, hoverY = 0, intro = still ? 1 : 0, wide = true, far = 30, close = 14; const at = new Vector3();
+  const place = () => { const ease = 1 - Math.pow(1 - intro, 3), n = zoom * zoom * (3 - 2 * zoom), a = base * (1 - n) + 0.1 * n + yaw - (1 - ease) * 0.42, p = 0.13 * (1 - n) + 0.035 * n + pitch + (1 - ease) * 0.1, r = (far + (1 - ease) * 5) * (1 - n) + close * n; at.set(target.x * (1 - n), target.y * (1 - n) + floorY * n, 0); camera.position.set(at.x + Math.sin(a) * Math.cos(p) * r, at.y + Math.sin(p) * r, at.z + Math.cos(a) * Math.cos(p) * r); camera.lookAt(at); };
   let clock = still ? 60 : 0, time = 0, last = 0, frame = 0, visible = true, dead = false;
   const step = (dt) => {
-    clock += dt; time += dt; intro = Math.min(1, intro + dt / 2.6); const k = 1 - Math.exp(-dt * 6); yaw += (wantYaw + hoverX * 0.06 - yaw) * k; pitch += (wantPitch + hoverY * 0.03 - pitch) * k; light(dt);
+    clock += dt; time += dt; intro = Math.min(1, intro + dt / 2.6); const k = 1 - Math.exp(-dt * 6); yaw += (wantYaw + hoverX * 0.06 - yaw) * k; pitch += (wantPitch + hoverY * 0.03 - pitch) * k; zoom += Math.max(-dt / 1.1, Math.min(dt / 1.3, (test ? 1 : 0) - zoom)); if (test) floorY += (0.15 + G + F * test.floor + 0.72 - floorY) * (zoom < 0.05 ? 1 : 1 - Math.exp(-dt * 3.5)); light(dt);
     head.rotation.y = Math.sin(time * 0.45) * 0.45; head.rotation.z = Math.sin(time * 0.3) * 0.06;
     walkers.forEach((w, i) => { const t = (time * 0.62 + i * 1.1 + 3) % 15, x = Math.min(-2.05, -10.4 + t); w.p.position.set(x, 0.15 + Math.abs(Math.sin(t * 5)) * 0.03, x < -2.06 ? 3.2 + i * 0.45 : 3.2 + i * 0.45 - (t - 8.35) * 0.9); w.p.rotation.y = x < -2.06 ? Math.PI / 2 : Math.PI; w.p.visible = w.p.position.z > 1.2; w.legs[0].rotation.x = Math.sin(t * 5) * 0.55; w.legs[1].rotation.x = -Math.sin(t * 5) * 0.55; });
     const drive = (time % 17) * 3.4 - 24; car.position.set(drive, 0, 10.4);
@@ -196,20 +197,24 @@ export function start(canvas, { sign = '', chalk = {}, still = false, onLost } =
     for (const s of puffs) { const t = (s.userData.t + time * 0.3) % 1; s.position.set(s.userData.x + Math.sin(t * 5 + s.userData.t * 9) * 0.1, 1.08 + t * 0.75, s.userData.z + t * 0.25); s.scale.setScalar(0.3 + t * 0.6); s.material.opacity = Math.sin(Math.PI * t) * 0.3; }
   };
   const draw = () => { place(); renderer.render(scene, camera); };
-  const resize = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; wide = w / h > 1.05; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, wide ? 1.75 : 2)); renderer.setSize(w, h, false); camera.aspect = w / h; far = wide ? 29.5 : Math.max(29.5, 26 / (w / h)); target.y = wide ? 5.2 : 5.6; camera.setViewOffset(w, h, wide ? -w * 0.21 : 0, 0, w, h); camera.updateProjectionMatrix(); draw(); };   // 글자 자리를 비우려고 넓은 화면에서는 건물을 오른쪽에 둔다
+  const resize = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; wide = w / h > 1.05; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, wide ? 1.75 : 2)); renderer.setSize(w, h, false); camera.aspect = w / h; far = wide ? 29.5 : Math.max(29.5, 26 / (w / h)); target.y = wide ? 5.2 : 5.6; close = wide ? Math.max(12.5, 23 / (w / h)) : 13.6 / (w / h); camera.setViewOffset(w, h, wide ? -w * 0.21 : 0, 0, w, h); camera.updateProjectionMatrix(); draw(); };   // 글자 자리를 비우려고 넓은 화면에서는 건물을 오른쪽에 둔다
   const loop = (now) => { frame = 0; const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; step(dt); draw(); wake(); };
   const wake = () => { if (!still && visible && !dead && !document.hidden && !frame) frame = requestAnimationFrame(loop); };
   const settle = () => { if (still) { for (let i = 0; i < 60; i++) step(0.05); draw(); } else wake(); };
-  let drag = null;
-  canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, yaw: wantYaw, pitch: wantPitch, id: e.pointerId }; if (e.pointerType === 'mouse') canvas.setPointerCapture(e.pointerId); });
-  canvas.addEventListener('pointermove', (e) => { const r = canvas.getBoundingClientRect(); if (drag && drag.id === e.pointerId) { wantYaw = Math.max(-0.5, Math.min(0.55, drag.yaw - (e.clientX - drag.x) / r.width * 1.7)); if (e.pointerType === 'mouse') wantPitch = Math.max(-0.08, Math.min(0.3, drag.pitch + (e.clientY - drag.y) / r.height * 0.7)); if (still) settle(); } else if (e.pointerType === 'mouse' && !still) { hoverX = -((e.clientX - r.left) / r.width - 0.5) * 2; hoverY = ((e.clientY - r.top) / r.height - 0.5) * 2; } });
+  let drag = null, moved = 0;
+  canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, yaw: wantYaw, pitch: wantPitch, id: e.pointerId }; moved = 0; if (e.pointerType === 'mouse') canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', (e) => { const r = canvas.getBoundingClientRect(); if (drag && drag.id === e.pointerId) { moved = Math.max(moved, Math.hypot(e.clientX - drag.x, e.clientY - drag.y)); wantYaw = Math.max(-0.5, Math.min(0.55, drag.yaw - (e.clientX - drag.x) / r.width * 1.7)); if (e.pointerType === 'mouse') wantPitch = Math.max(-0.08, Math.min(0.3, drag.pitch + (e.clientY - drag.y) / r.height * 0.7)); if (still) settle(); } else if (e.pointerType === 'mouse' && !still) { hoverX = -((e.clientX - r.left) / r.width - 0.5) * 2; hoverY = ((e.clientY - r.top) / r.height - 0.5) * 2; } });
+  // 끌지 않고 교실을 누르면 그 층의 문제를 연다
+  const ray = new Raycaster(), block = new Box3(new Vector3(-W, 0.15 + G, -D), new Vector3(W + 0.2, 0.15 + top, D + 0.2)), hit = new Vector3();
+  canvas.addEventListener('click', (e) => { if (!onFloor || test || moved > 6) return; const r = canvas.getBoundingClientRect(); ray.setFromCamera(new Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), camera); if (ray.ray.intersectBox(block, hit)) onFloor(Math.max(0, Math.min(3, Math.floor((hit.y - 0.15 - G) / F)))); });
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(type, () => { drag = null; });
   canvas.addEventListener('webglcontextlost', () => { dead = true; if (onLost) onLost(); });
   document.addEventListener('visibilitychange', () => { last = performance.now(); wake(); }); new IntersectionObserver(([e]) => { visible = e.isIntersecting; last = performance.now(); wake(); }).observe(canvas); new ResizeObserver(resize).observe(canvas); resize();
   return {
     // list: 아래층부터 [단원, 학년] 네 개, at: 자신 없는 층(-1이면 모름)
-    set(list, at) { list.forEach((u, i) => write(floors[i], u, i === at ? 'start' : i === 3 ? 'stuck' : 'calm')); gap = at; scan = at < 0; relit = 0; settle(); },
-    relight(yes) { relit = yes ? Math.max(0.001, time) : 0; settle(); },
+    set(list, at) { list.forEach((u, i) => write(floors[i], u, i === at ? 'start' : i === 3 ? 'stuck' : 'calm')); gap = at; scan = at < 0; test = null; settle(); },
+    // floor: 문제를 낼 층, done: 층마다 맞힘(true), 틀림(false), 아직(null), words: 칠판에 적을 글
+    quiz(floor, done, words) { test = { floor, done: done.slice() }; if (words) { chalkOn(floors[floor], words); floors[floor].asked = true; } settle(); },
     jump(s) { for (let i = 0; i < s * 20; i++) step(0.05); draw(); },
     get info() { return renderer.info.render; },
   };

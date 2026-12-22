@@ -25,13 +25,15 @@ try { if (document.createElement('canvas').getContext('webgl2') && !(navigator.c
 <div class="stage">
   <div class="find">
     <h1><span>불 꺼진 층부터</span> <span>다시 켭니다</span></h1>
+    <div class="pick" id="pick">
     <fieldset hidden><legend>몇 학년인가요?</legend><div class="opt" id="grade"></div></fieldset>
     <fieldset hidden><legend>막힌 단원</legend><div class="opt" id="unit"></div></fieldset>
-    <fieldset hidden><legend>그 아래에서 자신 없는 단원 (불이 꺼집니다)</legend><div class="opt two" id="weak"></div></fieldset>
+    <fieldset hidden><legend>그 아래에서 자신 없는 단원</legend><div class="opt two" id="weak"></div></fieldset>
     <div class="res" id="res" hidden><p>여기부터 시작합니다</p><p class="go" id="go" aria-live="polite"></p><p id="why"></p><button class="b" id="book" type="button">이 내용으로 상담</button></div>
+    <div id="quiz" role="group" aria-label="문제로 시작할 단원 찾기" hidden><p class="qn" id="qn"></p><p class="qt" id="qt" tabindex="-1"></p><div class="qa" id="qa"></div><p class="qr" id="qr" role="status"></p><div class="qb"><button class="b" id="qnext" type="button">다음 문제</button><button id="qend" type="button">그만하기</button></div></div>
+    </div>
   </div>
-  <div class="tower"><img src="night.jpg" alt="눈 오는 저녁의 학원 건물. 층마다 단원 간판이 걸려 있고 한 층은 불이 꺼져 있다"><canvas id="cv" role="img" aria-label="눈 오는 저녁의 3D 학원 건물. 층마다 고른 단원이 걸리고, 자신 없는 단원을 고르면 그 층의 불이 꺼집니다. 끌어서 돌려볼 수 있습니다"></canvas></div>
-  <button id="light" type="button" hidden>불 켜 보기</button>
+  <div class="tower"><img src="night.jpg" alt="눈 오는 저녁의 학원 건물. 층마다 단원 간판이 걸려 있고 한 층은 불이 꺼져 있다"><canvas id="cv" role="img" aria-label="눈 오는 저녁의 3D 학원 건물. 층마다 고른 단원이 걸리고, 자신 없는 단원을 고르면 그 층의 불이 꺼집니다. 교실을 누르면 그 단원 문제를 풀어 볼 수 있습니다. 끌어서 돌려볼 수 있습니다"></canvas></div>
 </div>
 </main></div>
 

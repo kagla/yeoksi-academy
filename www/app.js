@@ -50,35 +50,72 @@
     '중3': [['인수분해', [['다항식의 계산', '중2'], ['문자와 식', '중1'], ['소인수분해', '중1']]], ['이차함수', [['이차방정식', '중3'], ['인수분해', '중3'], ['일차함수', '중2']]], ['삼각비', [['피타고라스 정리', '중2'], ['도형의 닮음', '중2'], ['비와 비율', '초6']]]]
   };
   var CHALK = { '소인수분해': '12 = 2² × 3', '약수와 배수': '12 = 3 × 4', '자연수의 나눗셈': '84 ÷ 7 = 12', '곱셈구구': '7 × 8 = 56', '일차방정식': '2x + 3 = 11', '문자와 식': '3a + 2a = 5a', '정수와 유리수': '(-3) + 5 = 2', '분수의 나눗셈': '¾ ÷ ½ = 1½', '정비례와 반비례': 'y = 2x', '좌표평면': 'P(3, 2)', '비례식': '2 : 3 = 4 : 6', '비와 비율': '3 : 4 = ¾', '연립방정식': 'x + y = 5', '일차함수': 'y = ax + b', '도형의 닮음': '△ABC ∽ △DEF', '삼각형의 합동': '△ABC ≡ △DEF', '인수분해': '(x + 2)(x + 3)', '다항식의 계산': '2x(x + 3)', '이차함수': 'y = ax²', '이차방정식': 'x² = 9', '삼각비': 'sin 30° = ½', '피타고라스 정리': 'a² + b² = c²' };   // 교실 칠판에 적히는 식
+  // 단원마다 한 문제: [문제, 보기 세 개, 맞는 보기 번호(0부터), 짧은 풀이, 칠판에 적을 글(문제와 다를 때만)]
+  var QUIZ = {
+    '곱셈구구': ['7 × 8은 얼마인가요?', ['54', '56', '63'], 1, '7을 여덟 번 더하면 56입니다.', '7 × 8 = ?'],
+    '자연수의 나눗셈': ['84 ÷ 7은 얼마인가요?', ['12', '11', '14'], 0, '7 × 12 = 84입니다.', '84 ÷ 7 = ?'],
+    '약수와 배수': ['12의 약수가 아닌 수는 무엇인가요?', ['4', '6', '8'], 2, '12는 8로 나누어떨어지지 않습니다.', '12의 약수'],
+    '소인수분해': ['18을 소인수분해하면 무엇인가요?', ['2 × 9', '2 × 3²', '2² × 3'], 1, '9는 소수가 아니라서 3 × 3으로 더 나눕니다.', '18 = ?'],
+    '정수와 유리수': ['(−3) + 5는 얼마인가요?', ['−8', '8', '2'], 2, '−3에서 오른쪽으로 5만큼 가면 2입니다.', '(−3) + 5 = ?'],
+    '문자와 식': ['3a + 2a를 간단히 하면 무엇인가요?', ['5a', '6a', '5a²'], 0, 'a가 세 개와 두 개, 모두 다섯 개입니다.', '3a + 2a = ?'],
+    '분수의 나눗셈': ['3/4 ÷ 1/2은 얼마인가요?', ['3/8', '3/2', '2/3'], 1, '1/2로 나누는 것은 2를 곱하는 것과 같습니다.', '3/4 ÷ 1/2 = ?'],
+    '일차방정식': ['2x + 3 = 11이면 x는 얼마인가요?', ['4', '7', '5'], 0, '3을 빼면 2x = 8, 2로 나누면 x = 4입니다.', '2x + 3 = 11'],
+    '비와 비율': ['비 3 : 4의 비율은 얼마인가요?', ['4/3', '3/7', '3/4'], 2, '기준이 되는 뒤의 수로 앞의 수를 나눕니다.', '3 : 4 = ?'],
+    '비례식': ['2 : 3 = 4 : □에서 □는 얼마인가요?', ['5', '6', '8'], 1, '앞이 두 배가 되었으니 뒤도 두 배입니다.', '2 : 3 = 4 : □'],
+    '좌표평면': ['점 (3, −2)는 어느 사분면에 있나요?', ['제2사분면', '제3사분면', '제4사분면'], 2, 'x는 양수, y는 음수이니 오른쪽 아래입니다.', '(3, −2)'],
+    '정비례와 반비례': ['y = 2x에서 x가 3이면 y는 얼마인가요?', ['5', '6', '9'], 1, 'x 자리에 3을 넣으면 2 × 3 = 6입니다.', 'y = 2x'],
+    '일차함수': ['y = 2x + 1의 기울기는 얼마인가요?', ['2', '1', '3'], 0, 'x 앞에 곱해진 수가 기울기입니다.', 'y = 2x + 1'],
+    '삼각형의 합동': ['세 각의 크기가 각각 같은 두 삼각형은 어떤가요?', ['항상 합동이다', '합동이 아닐 수 있다', '넓이가 항상 같다'], 1, '모양은 같아도 크기가 다를 수 있습니다.', '△ABC ≡ △DEF ?'],
+    '도형의 닮음': ['닮음비가 1 : 2이면 3cm인 변은 몇 cm가 되나요?', ['4cm', '5cm', '6cm'], 2, '대응하는 변의 길이는 모두 두 배입니다.', '1 : 2 = 3 : ?'],
+    '다항식의 계산': ['2x(x + 3)을 풀면 무엇인가요?', ['2x² + 6x', '2x² + 3', '2x + 6x'], 0, '2x를 x와 3에 모두 곱합니다.', '2x(x + 3) = ?'],
+    '인수분해': ['x² + 5x + 6을 인수분해하면 무엇인가요?', ['(x + 1)(x + 6)', '(x + 2)(x + 3)', '(x + 1)(x + 5)'], 1, '더해서 5, 곱해서 6이 되는 두 수는 2와 3입니다.', 'x² + 5x + 6'],
+    '이차방정식': ['x² = 9의 해를 모두 고르면 무엇인가요?', ['3', '3과 −3', '9와 −9'], 1, '−3도 제곱하면 9입니다.', 'x² = 9'],
+    '피타고라스 정리': ['직각을 낀 두 변이 3과 4이면 빗변은 얼마인가요?', ['5', '6', '7'], 0, '9 + 16 = 25이고, 25는 5의 제곱입니다.', '3² + 4² = ?²']
+  };
   var GRADES = Object.keys(UNITS), root = document.documentElement, $ = function (id) { return document.getElementById(id); };
-  var canvas = $('cv'), form = $('form'), message = form.elements.message, scene = null, g = 1, u = 1, weak = 1, lit = false, filled = '';   // weak 가 3이면 "잘 모르겠어요"
+  var canvas = $('cv'), form = $('form'), message = form.elements.message, scene = null, g = 1, u = 1, weak = 1, solved = false, filled = '', quiz = null;   // weak 가 3이면 모름, 4면 아래 세 단원을 모두 맞힘
   function draw() {
-    var list = UNITS[GRADES[g]], unit = list[u], under = unit[1], at = under[weak];
-    [['grade', GRADES, g], ['unit', list.map(function (x) { return x[0]; }), u], ['weak', under.map(function (x) { return x[0]; }).concat('잘 모르겠어요'), weak]].forEach(function (x) {
+    var list = UNITS[GRADES[g]], unit = list[u], under = unit[1], at = weak === 4 ? [unit[0], GRADES[g]] : under[weak];
+    [['grade', GRADES, g], ['unit', list.map(function (x) { return x[0]; }), u], ['weak', under.map(function (x) { return x[0]; }).concat('문제로 찾아보기'), weak]].forEach(function (x) {
       var box = $(x[0]), k = x[0]; while (box.children.length < x[1].length) add(box, k, box.children.length);
       x[1].forEach(function (t, i) { box.children[i].textContent = t; box.children[i].setAttribute('aria-pressed', String(i === x[2])); });
     });
     $('go').textContent = at ? at[0] : '40분 시험'; if (at) { var s = document.createElement('small'); s.textContent = at[1]; $('go').append(' ', s); }
-    $('why').textContent = at ? unit[0] + '까지 ' + (weak + 1) + '층 올라갑니다.' : '어느 층이 꺼졌는지 먼저 찾습니다.';
-    lit = false; $('light').textContent = '불 켜 보기'; $('light').disabled = !at;
-    if (scene) scene.set(under.slice().reverse().concat([[unit[0], GRADES[g]]]), at ? 2 - weak : -1);
+    $('why').textContent = weak === 4 ? '아래 세 문제를 맞혔습니다.' : at ? unit[0] + '까지 ' + (weak + 1) + '층 올라갑니다.' : '어느 층이 꺼졌는지 먼저 찾습니다.';
+    if (scene) scene.set(under.slice().reverse().concat([[unit[0], GRADES[g]]]), weak === 4 ? 3 : at ? 2 - weak : -1);
   }
-  function add(box, k, i) { var b = document.createElement('button'); b.type = 'button'; b.addEventListener('click', function () { if (k === 'grade') { g = i; u = 1; weak = 1; } else if (k === 'unit') { u = i; weak = 1; } else weak = i; draw(); }); box.appendChild(b); }
-  $('light').addEventListener('click', function () { lit = !lit; scene.relight(lit); $('light').textContent = lit ? '불 끄기' : '불 켜 보기'; });
+  function add(box, k, i) { var b = document.createElement('button'); b.type = 'button'; b.addEventListener('click', function () { if (k === 'grade') { g = i; u = 1; weak = 1; } else if (k === 'unit') { u = i; weak = 1; } else if (i === 3) { ask(0); return; } else weak = i; solved = false; draw(); }); box.appendChild(b); }
+  // 아래층부터 한 문제씩 푼다. 틀린 층이 시작할 단원이다. 3D가 없어도 풀 수 있다.
+  function ask(floor) { quiz = { floor: floor, done: [null, null, null, null] }; $('pick').classList.add('on'); $('quiz').hidden = false; show(); if (innerWidth < 861) $('quiz').scrollIntoView({ block: 'end' }); }
+  function show() {
+    var unit = UNITS[GRADES[g]][u][1][2 - quiz.floor], q = QUIZ[unit[0]], box = $('qa'); quiz.q = q; box.textContent = '';
+    $('qn').textContent = (quiz.floor + 2) + '층 교실, ' + unit[0] + ' ' + unit[1]; $('qt').textContent = q[0]; $('qr').textContent = ''; $('qnext').hidden = true;
+    q[1].concat('모르겠어요').forEach(function (t, i) { var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.addEventListener('click', function () { answer(i); }); box.appendChild(b); });
+    if (scene) scene.quiz(quiz.floor, quiz.done, q[4]); $('qt').focus({ preventScroll: true });
+  }
+  function answer(i) {
+    var q = quiz.q, right = i === q[2], f = quiz.floor; quiz.done[f] = right;
+    [].forEach.call($('qa').children, function (b, k) { b.disabled = true; if (k === q[2]) b.className = 'ok'; else if (k === i) b.className = 'no'; });
+    $('qr').textContent = (right ? '맞았습니다. ' : '답은 ' + q[1][q[2]] + '입니다. ') + q[3] + (right && f < 2 ? '' : ' 한 문제로 짐작한 것이라 학원 시험에서 다시 봅니다.'); $('qnext').textContent = right && f < 2 ? '위층으로' : '결과 보기'; $('qnext').hidden = false; $('qnext').focus({ preventScroll: true });
+    if (scene) scene.quiz(f, quiz.done);
+  }
+  function leave(to) { quiz = null; weak = to; solved = to !== 3; $('quiz').hidden = true; $('pick').classList.remove('on'); draw(); }
+  $('qnext').addEventListener('click', function () { var f = quiz.floor; if (!quiz.done[f]) leave(2 - f); else if (f === 2) leave(4); else { quiz.floor++; show(); return; } $('book').focus({ preventScroll: true }); });
+  $('qend').addEventListener('click', function () { leave(3); $('weak').lastChild.focus({ preventScroll: true }); });
   $('book').addEventListener('click', function () {
-    var unit = UNITS[GRADES[g]][u], text = '막힌 단원: ' + unit[0] + '\n자신 없는 단원: ' + (unit[1][weak] ? unit[1][weak].join(', ') : '잘 모르겠음') + '\n올 수 있는 때: ';
+    var unit = UNITS[GRADES[g]][u], text = '막힌 단원: ' + unit[0] + '\n자신 없는 단원: ' + (weak === 4 ? '없음' : unit[1][weak] ? unit[1][weak].join(', ') : '잘 모르겠음') + (solved ? ' (문제를 풀어 봄)' : '') + '\n올 수 있는 때: ';
     if (!message.value || message.value === filled) { message.value = filled = text; form.elements.kind.value = GRADES[g]; message.dispatchEvent(new Event('input', { bubbles: true })); }
     $('ask').scrollIntoView();
   });
   // 미리 채운 글에 올 수 있는 때를 적지 않으면 보내지 않는다.
   function check() { message.setCustomValidity(/올 수 있는 때:\s*$/.test(message.value) ? '올 수 있는 때를 적어 주세요.' : ''); }
   message.addEventListener('input', check); form.addEventListener('reset', function () { setTimeout(check); });
-  document.querySelectorAll('.find [hidden]').forEach(function (f) { f.hidden = false; }); draw();   // 고르는 칸은 3D가 없어도 쓸 수 있다.
-  function flat() { scene = null; $('light').hidden = true; root.classList.remove('d3'); }
+  document.querySelectorAll('.pick>fieldset,#res').forEach(function (f) { f.hidden = false; }); draw();   // 고르는 칸은 3D가 없어도 쓸 수 있다.
+  function flat() { scene = null; root.classList.remove('d3'); }
   if (!root.classList.contains('d3')) return;
   function load() {
     var words = JSON.stringify(UNITS).replace(/[^가-힣]/g, '') + '한걸음수학원들어가는문골목분식', font = document.fonts ? Promise.race([Promise.all([document.fonts.load('40px "Bagel Fat One"', words), document.fonts.load('650 40px "Pretendard Variable"', '초중123456')]).catch(function () {}), new Promise(function (r) { setTimeout(r, 2500); })]) : null;
-    Promise.all([import('./scene.js'), font]).then(function (all) { return all[0].start(canvas, { still: matchMedia('(prefers-reduced-motion: reduce)').matches, onLost: flat, sign: '한걸음수학', chalk: CHALK }); }).then(function (s) { scene = s; draw(); canvas.classList.add('on'); $('light').hidden = false; }).catch(flat);
+    Promise.all([import('./scene.js'), font]).then(function (all) { return all[0].start(canvas, { still: matchMedia('(prefers-reduced-motion: reduce)').matches, onLost: flat, onFloor: function (f) { if (!quiz) ask(Math.min(f, 2)); }, sign: '한걸음수학', chalk: CHALK }); }).then(function (s) { scene = s; draw(); canvas.classList.add('on'); }).catch(flat);
   }
   if (document.readyState === 'complete') load(); else addEventListener('load', load);
 })();
